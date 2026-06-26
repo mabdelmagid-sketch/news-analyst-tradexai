@@ -1,0 +1,6 @@
+Approach,Plausibility_Score,Plausibility_Rate,Plausible_Count,Total_Evaluations,Avg_Confidence,Avg_Attribution_Score,Avg_Positive_Keywords,Avg_Negative_Keywords,Success_Rate
+All Layers Attention,85.0,100.0,5,5,0.5954736471176147,0.01464038658887148,1.4,0.6,100.0
+Attention-Based (Last Layer),84.0,100.0,5,5,0.5954736471176147,0.042274796217679975,1.2,0.6,100.0
+Integrated Gradients,80.0,100.0,5,5,0.5954736471176147,0.01120138457044959,1.6,0.4,100.0
+Attention Rollout,74.0,80.0,4,5,0.5954736471176147,0.013291577249765396,1.4,0.4,100.0
+Gradient × Input,73.0,80.0,4,5,0.5772443890571595,0.0021680638252291828,1.0,0.6,100.0

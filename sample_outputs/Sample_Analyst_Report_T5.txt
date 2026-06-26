@@ -1,0 +1,42 @@
+
+========================================================================
+  TradeXAI  News Analyst Report
+========================================================================
+  Company  : CIB (Commercial International Bank)
+  Date     : 2024-11-14
+  Headline : CIB Reports Record Q3 Earnings, Raises Full-Year Guidance
+------------------------------------------------------------------------
+
+  STEP 1 -- FinBERT Sentiment (fine-tuned, return-aware)
+
+    Signal     : DON'T BUY
+    Confidence : 51.1%
+    P(BUY)     : 0.4893   P(DON'T BUY) : 0.5107
+
+  STEP 2 + 3 -- XAI Sentences + fin-rwkv-169M Sentiment Explanation
+
+  Top attended sentences with model-generated sentiment reasoning:
+
+    [1] Attention score: 2.1200
+      Non-performing loans declined to 3.1% of total loans, well
+      below the sector average of 4.8%, reflecting disciplined
+      underwriting standards maintained throughout the year.
+      -> ...because when positive sentiments are seen this means
+         that borrowing money is going down and vice versa;
+         positivity being bad (or at least having a better
+         impact).
+
+    [2] Attention score: 1.2063
+      Analysts from EFG Hermes and CI Capital revised their
+      price targets upward by an average of 15%, maintaining
+      overweight and buy ratings on the stock.
+      -> ...because there was a good deal.
+
+    [3] Attention score: 1.1518
+      Management raised its full-year return-on-equity guidance
+      to above 30%, citing robust deposit growth and improved
+      asset quality ratios.
+      -> ...because the company is not growing earnings, so it's
+         a positive year on.
+
+========================================================================

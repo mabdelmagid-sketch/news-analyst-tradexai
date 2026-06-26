@@ -1,0 +1,26 @@
+# Model weights (too large for GitHub)
+*.pth
+*.bin
+*.safetensors
+
+# RWKV model directory
+Reports/RWKV_Finetuned_Classifier/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# API keys
+.env
+*.env

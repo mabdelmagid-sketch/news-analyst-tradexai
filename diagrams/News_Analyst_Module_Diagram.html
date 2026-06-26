@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>News Analyst Module – Architecture Diagram</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    padding: 40px 20px;
+    min-height: 100vh;
+  }
+  h1 {
+    text-align: center;
+    font-size: 22px;
+    letter-spacing: 2px;
+    color: #58a6ff;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: #8b949e;
+    margin-bottom: 40px;
+  }
+
+  /* ── PIPELINE WRAPPER ── */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    max-width: 860px;
+    margin: 0 auto;
+  }
+
+  /* ── STAGE BLOCK ── */
+  .stage {
+    width: 100%;
+    border-radius: 12px;
+    padding: 20px 24px;
+    position: relative;
+  }
+  .stage-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .stage-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .stage-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .stage-subtitle {
+    font-size: 11px;
+    font-weight: 400;
+    opacity: 0.7;
+    margin-top: 2px;
+  }
+
+  /* ── STAGE COLORS ── */
+  .s1 { background: #161b22; border: 1.5px solid #30363d; }
+  .s1 .stage-icon { background: #1f3a5f; color: #58a6ff; }
+  .s1 .stage-title { color: #58a6ff; }
+
+  .s2 { background: #161b22; border: 1.5px solid #30363d; }
+  .s2 .stage-icon { background: #3d2b1f; color: #f0883e; }
+  .s2 .stage-title { color: #f0883e; }
+
+  .s3 { background: #161b22; border: 1.5px solid #30363d; }
+  .s3 .stage-icon { background: #1f3d2d; color: #3fb950; }
+  .s3 .stage-title { color: #3fb950; }
+
+  .s4 { background: #161b22; border: 1.5px solid #30363d; }
+  .s4 .stage-icon { background: #3d1f3d; color: #d2a8ff; }
+  .s4 .stage-title { color: #d2a8ff; }
+
+  .s5 { background: #161b22; border: 1.5px solid #30363d; }
+  .s5 .stage-icon { background: #1f3030; color: #39d353; }
+  .s5 .stage-title { color: #39d353; }
+
+  /* ── INTERNAL CONTENT ── */
+  .detail-grid {
+    display: grid;
+    gap: 10px;
+  }
+  .detail-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+  .detail-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+  .box {
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 12px;
+  }
+  .box-title {
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+    opacity: 0.8;
+  }
+  .box ul { padding-left: 16px; }
+  .box li { margin-bottom: 3px; line-height: 1.5; color: #8b949e; }
+  .box li span { color: #e6edf3; }
+
+  /* code-chip */
+  .chip {
+    display: inline-block;
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 10.5px;
+    color: #79c0ff;
+    margin: 1px 2px;
+  }
+
+  .tag {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 10px;
+    font-weight: 600;
+    margin: 2px 3px;
+  }
+  .tag-blue  { background: #1f3a5f; color: #58a6ff; border: 1px solid #1f6feb; }
+  .tag-orange{ background: #3d2b1f; color: #f0883e; border: 1px solid #d1642b; }
+  .tag-green { background: #1f3d2d; color: #3fb950; border: 1px solid #2ea043; }
+  .tag-purple{ background: #3d1f3d; color: #d2a8ff; border: 1px solid #8957e5; }
+  .tag-red   { background: #3d1f1f; color: #ff7b72; border: 1px solid #da3633; }
+
+  /* ── ATTENTION DETAIL ── */
+  .attn-flow {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .attn-step {
+    flex: 1;
+    min-width: 140px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .attn-step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #1f3d2d;
+    color: #3fb950;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .attn-step p { color: #8b949e; line-height: 1.6; }
+  .attn-step strong { color: #e6edf3; }
+  .attn-arrow {
+    display: flex;
+    align-items: center;
+    color: #30363d;
+    font-size: 20px;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  /* ── ARROW CONNECTOR ── */
+  .arrow-down {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 4px 0;
+    gap: 0;
+  }
+  .arrow-down .line {
+    width: 2px;
+    height: 24px;
+    background: #30363d;
+  }
+  .arrow-down .head {
+    width: 0;
+    height: 0;
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-top: 10px solid #30363d;
+  }
+  .arrow-label {
+    font-size: 10px;
+    color: #8b949e;
+    margin-bottom: 2px;
+    font-style: italic;
+  }
+
+  /* ── ARCH ROW (encoder layers visual) ── */
+  .arch-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0 4px;
+    flex-wrap: wrap;
+  }
+  .arch-block {
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .arch-arrow { color: #8b949e; font-size: 14px; }
+
+  /* ── LOSS BOX ── */
+  .loss-formula {
+    background: #0d1117;
+    border: 1px dashed #f0883e;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 11.5px;
+    color: #f0883e;
+    margin-top: 8px;
+    line-height: 1.8;
+  }
+
+  /* ── OUTPUT BOX ── */
+  .output-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .output-chip {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 160px;
+  }
+  .output-chip .icon { font-size: 18px; }
+
+  /* ── SEPARATOR LINE ── */
+  .sep { border: none; border-top: 1px solid #21262d; margin: 10px 0; }
+
+  /* ── TOKEN VIZ ── */
+  .token-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 6px 0;
+    align-items: flex-end;
+  }
+  .token {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .token-label {
+    font-size: 9px;
+    font-family: monospace;
+    color: #8b949e;
+    border: 1px solid #30363d;
+    border-radius: 3px;
+    padding: 1px 4px;
+    background: #0d1117;
+  }
+  .token-bar {
+    width: 28px;
+    background: #1f6feb;
+    border-radius: 2px 2px 0 0;
+    min-height: 4px;
+  }
+
+  @media (max-width: 640px) {
+    .detail-grid.cols-2, .detail-grid.cols-3 { grid-template-columns: 1fr; }
+    .attn-arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>TradeXAI · News Analyst Module</h1>
+<p class="subtitle">End-to-end pipeline: corpus → return-aware sentiment → XAI filtering → language model report</p>
+
+<div class="pipeline">
+
+  <!-- ════════════════════════════════════════
+       STAGE 1 – NEWS CORPUS
+  ════════════════════════════════════════ -->
+  <div class="stage s1">
+    <div class="stage-header">
+      <div class="stage-icon">📰</div>
+      <div>
+        <div class="stage-title">Stage 1 — News Corpus Ingestion</div>
+        <div class="stage-subtitle">Raw financial news articles per company, aligned with price data</div>
+      </div>
+    </div>
+
+    <div class="detail-grid cols-2">
+      <div class="box">
+        <div class="box-title" style="color:#58a6ff;">Input Sources</div>
+        <ul>
+          <li><span>~20 company CSV files</span></li>
+          <li><span>Fields:</span> <span class="chip">Article_Headline</span> <span class="chip">Article_Content</span> <span class="chip">Date_Published</span></li>
+          <li><span>Aligned with</span> daily OHLCV price data</li>
+          <li>Lookahead window: <span>1–N trading days</span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#58a6ff;">Return-Based Labelling</div>
+        <ul>
+          <li>Return = <span class="chip">(P_future − P_current) / P_current</span></li>
+          <li><span>Label 1 (BUY)</span> if return &gt; 0</li>
+          <li><span>Label 0 (HOLD)</span> if return ≤ 0</li>
+          <li>Labels <em>supervise</em> the sentiment model directly</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="arrow-label">tokenised text + return labels</div>
+    <div class="line"></div>
+    <div class="head"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STAGE 2 – SENTIMENT MODEL
+  ════════════════════════════════════════ -->
+  <div class="stage s2">
+    <div class="stage-header">
+      <div class="stage-icon">🧠</div>
+      <div>
+        <div class="stage-title">Stage 2 — Fine-Tuned Sentiment Model (FinBERT)</div>
+        <div class="stage-subtitle">ProsusAI/finbert · return-aware cross-entropy loss · frozen backbone + trainable head</div>
+      </div>
+    </div>
+
+    <!-- Architecture -->
+    <div class="box" style="margin-bottom:10px;">
+      <div class="box-title" style="color:#f0883e;">Model Architecture</div>
+      <div class="arch-row">
+        <div class="arch-block" style="background:#1f3a5f;color:#58a6ff;">Text Input</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-block" style="background:#21262d;color:#e6edf3;">BertTokenizer</div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-block" style="background:#21262d;color:#e6edf3;">FinBERT Base<br><span style="font-size:9px;font-weight:400;color:#8b949e;">12 layers · 768 hidden dims<br>❄️ frozen weights</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-block" style="background:#21262d;color:#e6edf3;">Dropout(0.3)<br>Linear 768→256<br>ReLU<br>Dropout(0.2)<br>Linear 256→2<br><span style="font-size:9px;color:#8b949e;">🔥 trainable</span></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-block" style="background:#3d2b1f;color:#f0883e;">Softmax<br>P(BUY), P(HOLD)</div>
+      </div>
+    </div>
+
+    <!-- Loss -->
+    <div class="detail-grid cols-2">
+      <div class="box">
+        <div class="box-title" style="color:#f0883e;">Return-Aware Loss Function</div>
+        <p style="font-size:12px;color:#8b949e;margin-bottom:6px;">
+          Labels are derived from <strong style="color:#e6edf3;">actual future returns</strong>, not manual sentiment tags.
+          The model implicitly learns that <em>text bearish on earnings → negative return</em>.
+        </p>
+        <div class="loss-formula">
+          ℒ = CrossEntropy( ŷ, sign(r_t+1) )<br>
+          where  r_t+1 = (P_t+1 − P_t) / P_t<br>
+          label  y = 1  iff  r_t+1 &gt; 0
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#f0883e;">Outputs per Article</div>
+        <ul>
+          <li><span class="chip">prediction</span> <span>BUY / HOLD</span></li>
+          <li><span class="chip">confidence</span> <span>∈ [0, 1]</span></li>
+          <li><span class="chip">logits</span> <span>raw scores (used by XAI)</span></li>
+          <li><span class="chip">hidden_states</span> <span>all-layer activations</span></li>
+          <li><span class="chip">attentions</span> <span>12-head × 12-layer weights</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="arrow-label">prediction + attention maps + hidden states</div>
+    <div class="line"></div>
+    <div class="head"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STAGE 3 – XAI FILTERING  (detailed)
+  ════════════════════════════════════════ -->
+  <div class="stage s3">
+    <div class="stage-header">
+      <div class="stage-icon">🔍</div>
+      <div>
+        <div class="stage-title">Stage 3 — XAI Explanation &amp; Relevant-Sentence Filtering</div>
+        <div class="stage-subtitle">Attention-based attribution · maps token importance → sentence ranking · 5 methods benchmarked</div>
+      </div>
+    </div>
+
+    <!-- Method comparison -->
+    <div class="box" style="margin-bottom:10px;">
+      <div class="box-title" style="color:#3fb950;">Five XAI Methods Evaluated (ranked by plausibility)</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <div style="flex:1;min-width:120px;text-align:center;">
+          <div class="tag tag-green">① All-Layer Attention</div>
+          <div style="font-size:10px;color:#8b949e;margin-top:3px;">85% plausibility · Medium cost</div>
+        </div>
+        <div style="flex:1;min-width:120px;text-align:center;">
+          <div class="tag tag-green">② Last-Layer Attention ⭐</div>
+          <div style="font-size:10px;color:#3fb950;margin-top:3px;font-weight:600;">84% plausibility · Lowest cost — chosen</div>
+        </div>
+        <div style="flex:1;min-width:120px;text-align:center;">
+          <div class="tag tag-orange">③ Integrated Gradients</div>
+          <div style="font-size:10px;color:#8b949e;margin-top:3px;">80% plausibility · High cost</div>
+        </div>
+        <div style="flex:1;min-width:120px;text-align:center;">
+          <div class="tag tag-orange">④ Attention Rollout</div>
+          <div style="font-size:10px;color:#8b949e;margin-top:3px;">74% plausibility · Very high cost</div>
+        </div>
+        <div style="flex:1;min-width:120px;text-align:center;">
+          <div class="tag tag-red">⑤ Gradient × Input</div>
+          <div style="font-size:10px;color:#8b949e;margin-top:3px;">73% plausibility · Low cost</div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <!-- Step-by-step attention mechanism -->
+    <div class="box-title" style="color:#3fb950;margin-bottom:8px;font-size:11px;text-transform:uppercase;letter-spacing:0.8px;">
+      ⭐ Selected Mechanism: Last-Layer Attention (step-by-step)
+    </div>
+
+    <div class="attn-flow">
+
+      <div class="attn-step">
+        <div class="attn-step-num">1</div>
+        <p><strong>Forward Pass w/ Attentions</strong><br>
+        Run tokenised article through FinBERT with <span class="chip">output_attentions=True</span>.
+        Receives tensor<br>
+        <span class="chip">A</span> of shape<br>
+        <span class="chip">[B, 12 heads, seq, seq]</span> for the last transformer layer.</p>
+      </div>
+
+      <div class="attn-arrow">›</div>
+
+      <div class="attn-step">
+        <div class="attn-step-num">2</div>
+        <p><strong>Head Aggregation</strong><br>
+        Average across all 12 attention heads:<br>
+        <span class="chip">ā = mean(A, dim=1)</span><br>
+        Result: <span class="chip">[seq, seq]</span> matrix.
+        Take the <strong>[CLS] row</strong> → how much the classification token attends to every other token.</p>
+      </div>
+
+      <div class="attn-arrow">›</div>
+
+      <div class="attn-step">
+        <div class="attn-step-num">3</div>
+        <p><strong>Token Importance Scores</strong><br>
+        Each word-piece token gets a scalar importance score from the CLS row:<br>
+        <span class="chip">score(tok_i) = ā[0, i]</span><br>
+        Scores are <em>normalised</em> to [0,1].</p>
+      </div>
+
+      <div class="attn-arrow">›</div>
+
+      <div class="attn-step">
+        <div class="attn-step-num">4</div>
+        <p><strong>Token → Sentence Mapping</strong><br>
+        NLTK splits article into sentences. For each sentence, sum the attention of every token that belongs to it:<br>
+        <span class="chip">score(sent) = Σ score(tok_i) ∀ tok_i ∈ sent</span></p>
+      </div>
+
+      <div class="attn-arrow">›</div>
+
+      <div class="attn-step">
+        <div class="attn-step-num">5</div>
+        <p><strong>Ranking &amp; Selection</strong><br>
+        Sort sentences descending by score. Return:<br>
+        <span class="chip">top_1_sentence</span> (most relevant)<br>
+        <span class="chip">top_3_sentences</span> (context window)<br>
+        These are the <em>only</em> sentences passed forward.</p>
+      </div>
+
+    </div>
+
+    <!-- Token bar chart visual -->
+    <div class="box" style="margin-top:10px;">
+      <div class="box-title" style="color:#3fb950;">Illustrative Token Attention Heatmap</div>
+      <p style="font-size:11px;color:#8b949e;margin-bottom:8px;">
+        Taller bars = higher CLS attention = more influential to the prediction
+      </p>
+      <div class="token-row">
+        <!-- simulated attention bars for a sample sentence -->
+        <div class="token"><div class="token-bar" style="height:6px;"></div><div class="token-label">[CLS]</div></div>
+        <div class="token"><div class="token-bar" style="height:8px;"></div><div class="token-label">Revenue</div></div>
+        <div class="token"><div class="token-bar" style="height:44px;background:#2ea043;"></div><div class="token-label">beat</div></div>
+        <div class="token"><div class="token-bar" style="height:52px;background:#2ea043;"></div><div class="token-label">estimates</div></div>
+        <div class="token"><div class="token-bar" style="height:10px;"></div><div class="token-label">by</div></div>
+        <div class="token"><div class="token-bar" style="height:14px;"></div><div class="token-label">12</div></div>
+        <div class="token"><div class="token-bar" style="height:14px;"></div><div class="token-label">%</div></div>
+        <div class="token"><div class="token-bar" style="height:5px;"></div><div class="token-label">.</div></div>
+        <div class="token"><div class="token-bar" style="height:9px;"></div><div class="token-label">CEO</div></div>
+        <div class="token"><div class="token-bar" style="height:36px;background:#388bfd;"></div><div class="token-label">guidan</div></div>
+        <div class="token"><div class="token-bar" style="height:36px;background:#388bfd;"></div><div class="token-label">##ce</div></div>
+        <div class="token"><div class="token-bar" style="height:48px;background:#388bfd;"></div><div class="token-label">raised</div></div>
+        <div class="token"><div class="token-bar" style="height:12px;"></div><div class="token-label">for</div></div>
+        <div class="token"><div class="token-bar" style="height:8px;"></div><div class="token-label">full</div></div>
+        <div class="token"><div class="token-bar" style="height:7px;"></div><div class="token-label">year</div></div>
+        <div class="token"><div class="token-bar" style="height:5px;"></div><div class="token-label">.</div></div>
+        <div class="token"><div class="token-bar" style="height:22px;background:#da3633;"></div><div class="token-label">Supply</div></div>
+        <div class="token"><div class="token-bar" style="height:30px;background:#da3633;"></div><div class="token-label">chain</div></div>
+        <div class="token"><div class="token-bar" style="height:40px;background:#da3633;"></div><div class="token-label">risks</div></div>
+        <div class="token"><div class="token-bar" style="height:18px;background:#da3633;"></div><div class="token-label">remain</div></div>
+        <div class="token"><div class="token-bar" style="height:5px;"></div><div class="token-label">.</div></div>
+        <div class="token"><div class="token-bar" style="height:6px;"></div><div class="token-label">[SEP]</div></div>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;">
+        <span style="font-size:10px;"><span style="display:inline-block;width:10px;height:10px;background:#2ea043;border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Sent 1 — score 0.96 → selected ✓</span>
+        <span style="font-size:10px;"><span style="display:inline-block;width:10px;height:10px;background:#388bfd;border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Sent 2 — score 0.84 → selected ✓</span>
+        <span style="font-size:10px;"><span style="display:inline-block;width:10px;height:10px;background:#da3633;border-radius:2px;margin-right:4px;vertical-align:middle;"></span>Sent 3 — score 0.62 → selected ✓</span>
+      </div>
+    </div>
+
+    <hr class="sep">
+
+    <!-- XAI Quality Metrics -->
+    <div class="detail-grid cols-3" style="margin-top:6px;">
+      <div class="box">
+        <div class="box-title" style="color:#3fb950;">Faithfulness</div>
+        <p style="font-size:12px;color:#8b949e;">5% on perturbation test — frozen backbone limits gradient propagation. Expected given architecture.</p>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#3fb950;">Plausibility</div>
+        <p style="font-size:12px;color:#8b949e;"><strong style="color:#e6edf3;font-size:15px;">84%</strong> keyword-overlap with known financial terms. Validated by LLM judge (Nemotron).</p>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#3fb950;">Comprehensiveness</div>
+        <p style="font-size:12px;color:#8b949e;"><strong style="color:#e6edf3;font-size:15px;">83%</strong> of article semantics covered in top-3 sentences on average.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="arrow-down">
+    <div class="arrow-label">prediction · confidence · top-3 relevant sentences · attention scores</div>
+    <div class="line"></div>
+    <div class="head"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STAGE 4 – RWKV FINANCE MODEL
+  ════════════════════════════════════════ -->
+  <div class="stage s4">
+    <div class="stage-header">
+      <div class="stage-icon">🦅</div>
+      <div>
+        <div class="stage-title">Stage 4 — RWKV Finance Language Model</div>
+        <div class="stage-subtitle">umuthopeyildirim/fin-rwkv-169M · fine-tuned on financial domain corpus · head-only training</div>
+      </div>
+    </div>
+
+    <div class="detail-grid cols-2">
+      <div class="box">
+        <div class="box-title" style="color:#d2a8ff;">Model Details</div>
+        <ul>
+          <li><span>Architecture:</span> RWKV (Receptance Weighted Key Value)</li>
+          <li><span>Parameters:</span> ~169 M</li>
+          <li><span>Base:</span> <span class="chip">fin-rwkv-169M</span> (HuggingFace)</li>
+          <li><span>Fine-tune:</span> head-only · backbone frozen ❄️</li>
+          <li><span>Training target:</span> <span class="chip">return_sign</span> labels (same as FinBERT)</li>
+        </ul>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#d2a8ff;">RWKV Classifier Head</div>
+        <div class="arch-row">
+          <div class="arch-block" style="background:#3d1f3d;color:#d2a8ff;">RWKV Backbone<br><span style="font-size:9px;font-weight:400;color:#8b949e;">❄️ frozen</span></div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-block" style="background:#21262d;color:#e6edf3;">Dropout(0.2)</div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-block" style="background:#21262d;color:#e6edf3;">Linear(hidden → 2)</div>
+          <div class="arch-arrow">→</div>
+          <div class="arch-block" style="background:#3d1f3d;color:#d2a8ff;">Softmax</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:10px;">
+      <div class="box-title" style="color:#d2a8ff;">What the RWKV Model Contributes</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;">
+        <div style="flex:1;min-width:180px;">
+          <p style="font-size:12px;color:#8b949e;line-height:1.6;">
+            The RWKV model receives the <strong style="color:#e6edf3;">filtered, relevant sentences</strong>
+            from Stage 3 and generates a <strong style="color:#e6edf3;">structured trading-signal report</strong>.
+            Its financial-domain pretraining produces fluent, jargon-correct prose.
+          </p>
+        </div>
+        <div style="flex:1;min-width:180px;">
+          <p style="font-size:12px;color:#8b949e;line-height:1.6;">
+            Output includes: final <strong style="color:#e6edf3;">BUY / HOLD</strong> signal,
+            confidence score, key evidence sentences, and trading metrics
+            (Sharpe, profit factor, max drawdown) formatted for the end user.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-grid cols-3" style="margin-top:10px;">
+      <div class="box">
+        <div class="box-title" style="color:#d2a8ff;">Accuracy</div>
+        <div style="font-size:22px;font-weight:700;color:#d2a8ff;margin:4px 0;">39%</div>
+        <div style="font-size:10px;color:#8b949e;">on return-sign labels (same difficulty as FinBERT — near-random market)</div>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#d2a8ff;">Profit Factor</div>
+        <div style="font-size:22px;font-weight:700;color:#39d353;margin:4px 0;">1.196</div>
+        <div style="font-size:10px;color:#8b949e;">gross profit / gross loss when following signals</div>
+      </div>
+      <div class="box">
+        <div class="box-title" style="color:#d2a8ff;">Sharpe Ratio</div>
+        <div style="font-size:22px;font-weight:700;color:#f0883e;margin:4px 0;">0.046</div>
+        <div style="font-size:10px;color:#8b949e;">modest risk-adjusted return on back-test</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="arrow-down">
+    <div class="arrow-label">structured analyst report</div>
+    <div class="line"></div>
+    <div class="head"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════
+       STAGE 5 – USER OUTPUT
+  ════════════════════════════════════════ -->
+  <div class="stage s5">
+    <div class="stage-header">
+      <div class="stage-icon">📊</div>
+      <div>
+        <div class="stage-title">Stage 5 — User-Facing Analyst Report</div>
+        <div class="stage-subtitle">Clean, interpretable output with decision, evidence, and trading metrics</div>
+      </div>
+    </div>
+
+    <div class="output-row">
+      <div class="output-chip">
+        <span class="icon">🎯</span>
+        <div>
+          <div style="font-weight:700;font-size:12px;color:#39d353;">Trading Signal</div>
+          <div style="font-size:11px;color:#8b949e;">BUY / HOLD + confidence %</div>
+        </div>
+      </div>
+      <div class="output-chip">
+        <span class="icon">📝</span>
+        <div>
+          <div style="font-weight:700;font-size:12px;color:#39d353;">Key Evidence</div>
+          <div style="font-size:11px;color:#8b949e;">Top 1–3 sentences driving the decision</div>
+        </div>
+      </div>
+      <div class="output-chip">
+        <span class="icon">🔬</span>
+        <div>
+          <div style="font-weight:700;font-size:12px;color:#39d353;">XAI Attribution</div>
+          <div style="font-size:11px;color:#8b949e;">Attention scores per sentence</div>
+        </div>
+      </div>
+      <div class="output-chip">
+        <span class="icon">📈</span>
+        <div>
+          <div style="font-weight:700;font-size:12px;color:#39d353;">Trading Metrics</div>
+          <div style="font-size:11px;color:#8b949e;">Sharpe · profit factor · drawdown</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box" style="margin-top:10px;border-color:#2ea043;">
+      <div class="box-title" style="color:#39d353;">Sample Output (illustrative)</div>
+      <div style="font-family:'Cascadia Code','Fira Code',monospace;font-size:11.5px;color:#e6edf3;line-height:1.9;margin-top:6px;background:#0d1117;padding:10px;border-radius:6px;">
+        <span style="color:#39d353;">SIGNAL:</span>  BUY (confidence 67.3%)<br>
+        <span style="color:#39d353;">COMPANY:</span> AAPL  |  <span style="color:#39d353;">DATE:</span> 2024-11-14<br>
+        <br>
+        <span style="color:#58a6ff;">KEY EVIDENCE (from XAI filtering):</span><br>
+        [1] "Revenue beat estimates by 12%..."  <span style="color:#8b949e;">(attn: 0.96)</span><br>
+        [2] "CEO guidance raised for full year"  <span style="color:#8b949e;">(attn: 0.84)</span><br>
+        [3] "Supply chain risks remain elevated"  <span style="color:#8b949e;">(attn: 0.62)</span><br>
+        <br>
+        <span style="color:#d2a8ff;">RISK METRICS:</span>  Sharpe 0.046 · Max DD −4.1% · PF 1.196
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════════
+     LEGEND / FOOTER
+════════════════════════════════════════ -->
+<div style="max-width:860px;margin:30px auto 0;background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px 24px;">
+  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8b949e;margin-bottom:10px;">Pipeline at a Glance</div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:11px;">
+    <span style="color:#58a6ff;">● Stage 1</span> News Corpus &amp; Labels
+    <span style="color:#30363d;">│</span>
+    <span style="color:#f0883e;">● Stage 2</span> FinBERT + Return-Aware Loss
+    <span style="color:#30363d;">│</span>
+    <span style="color:#3fb950;">● Stage 3</span> XAI Sentence Filtering
+    <span style="color:#30363d;">│</span>
+    <span style="color:#d2a8ff;">● Stage 4</span> fin-rwkv-169M Report Generation
+    <span style="color:#30363d;">│</span>
+    <span style="color:#39d353;">● Stage 5</span> User Output
+  </div>
+  <div style="font-size:10px;color:#484f58;margin-top:10px;">
+    TradeXAI Senior Thesis · AUC · 2025–2026 &nbsp;|&nbsp; Models: ProsusAI/finbert · umuthopeyildirim/fin-rwkv-169M
+  </div>
+</div>
+
+</body>
+</html>
